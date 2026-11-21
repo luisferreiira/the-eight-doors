@@ -27,10 +27,15 @@ var cena_gameplay: String = "res://scenes/world/labyrinth/labirinto.tscn"
 func cena_personagem() -> PackedScene:
 	return PERSONAGENS.get(personagem_selecionado) as PackedScene
 
-func configurar_tela(menu: bool) -> void:
+## Ajusta a resolução e reserva a trilha às telas iniciais e à abertura.
+func configurar_tela(menu: bool, abertura := false) -> void:
 	# Menus conservam o desenho em 1280x720; gameplay mantém câmera/pixels em 640x360.
 	get_tree().root.content_scale_size = Vector2i(1280, 720) if menu else Vector2i(640, 360)
-	ensure_menu_music()
+	# Mantém a trilha entre as telas iniciais e a abertura e para ao entrar no labirinto.
+	if menu or abertura:
+		ensure_menu_music()
+	elif _music_player != null:
+		_music_player.stop()
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
@@ -89,27 +94,30 @@ func _cycle_volume() -> void:
 
 func _apply_volume() -> void:
 	var volume_db: float = VOLUME_DB[_volume_level]
+	# Aplica o volume global sem sobrescrever o ganho ou o fade dos emissores.
+	for bus_name in ["Ambiente", "Efeitos"]:
+		var bus_index := AudioServer.get_bus_index(bus_name)
+		if bus_index >= 0:
+			AudioServer.set_bus_volume_db(bus_index, volume_db)
+			AudioServer.set_bus_mute(bus_index, _volume_level == VOLUME_DB.size() - 1)
 	if _music_player != null:
 		_music_player.volume_db = volume_db
 	if _button_player != null:
 		_button_player.volume_db = volume_db
-	for player in get_tree().get_nodes_in_group("sfx_players"):
-		if is_instance_valid(player):
-			(player as AudioStreamPlayer).volume_db = volume_db
 
-## Registra efeitos locais, incluindo passos, no mesmo nível global de volume.
+## Encaminha efeitos locais, incluindo passos, ao volume global do barramento.
 func register_sfx_player(player: AudioStreamPlayer) -> void:
-	if not player.is_in_group("sfx_players"):
-		player.add_to_group("sfx_players")
-	player.volume_db = VOLUME_DB[_volume_level]
+	player.bus = &"Efeitos"
 
-## Reproduz um efeito curto pelo nível global e remove seu player quando terminar.
-func play_sfx(stream: AudioStream) -> AudioStreamPlayer:
+## Reproduz um efeito curto com ganho próprio e remove seu player quando terminar.
+func play_sfx(stream: AudioStream, gain_db: float = 0.0) -> AudioStreamPlayer:
 	if stream == null:
 		return null
 	var player := AudioStreamPlayer.new()
 	player.name = "SFX_OneShot"
 	player.stream = stream
+	# Preserva a diferença de volume entre efeitos no mesmo barramento.
+	player.volume_db = gain_db
 	player.process_mode = Node.PROCESS_MODE_PAUSABLE
 	register_sfx_player(player)
 	add_child(player)
@@ -117,7 +125,7 @@ func play_sfx(stream: AudioStream) -> AudioStreamPlayer:
 	player.play()
 	return player
 
-## Limpa a lista após um efeito curto terminar.
+## Libera o emissor após o efeito curto terminar.
 func _release_sfx_player(player: AudioStreamPlayer) -> void:
 	if is_instance_valid(player):
 		player.queue_free()

@@ -9,6 +9,9 @@ const CameraScript = preload("res://scripts/camera/camera_exploracao.gd")
 ## Novas partidas sorteiam um dos três inícios; desative para testar a S01.
 @export var random_spawn: bool = true
 @export var spawn_seed: int = 0
+## Efeitos atribuídos na cena para os eventos reais de pontuação e dano.
+@export var som_perda_de_vida: AudioStream
+@export var som_pontos: AudioStream
 var rooms: Dictionary = Map.create_rooms()
 var player: CharacterBody2D
 var camera: Camera2D
@@ -44,7 +47,7 @@ const STONE_SOLUTION: Array[String] = ["Estrela", "Lua", "Sol"]
 var solved_challenges: Dictionary = {}
 var active_challenge: Area2D
 var unlocking := false
-## Estado intermediário: abre a saída, permite atravessá-la e só então encerra a partida.
+## Estado intermediário: abre a saída, guia a travessia e só então encerra a partida.
 var victory_traversal_active := false
 var victory_passage_open := false
 var victory_crossed := false
@@ -126,17 +129,14 @@ func _physics_process(_delta: float) -> void:
 	# O HUD indica a inscrição ou a saída somente dentro do alcance de interação.
 	if is_instance_valid(player) and is_instance_valid(room):
 		if victory_traversal_active:
-			interaction_label.text = "A porta se abre…" if not victory_passage_open else "Atravesse a passagem"
+			# Durante a travessia só informa a ação em andamento.
+			interaction_label.text = "A porta se abre…" if not victory_passage_open else "Saindo da caverna…"
 		else:
 			_update_interaction_hint()
 		# A interação ocupa o pergaminho inteiro; o verso retorna ao sair do alcance.
 		if interaction_label.text.is_empty():
 			interaction_label.text = orientacao
 		hint_scroll.visible = not interaction_label.text.is_empty()
-		# Só iniciar a vitória depois de o corpo cruzar o marcador externo da saída.
-		if victory_traversal_active and victory_passage_open and not victory_crossed and _has_crossed_victory_exit():
-			victory_crossed = true
-			call_deferred("_finish_run", true)
 		# Consulta os tiles sob os pés somente durante exploração livre.
 		if not blocks_pause() and not finished and is_instance_valid(room_effect) and room_effect.is_false_floor(player.global_position):
 			falling = true
@@ -240,7 +240,7 @@ func _confirm_challenge(sequence: Array[String]) -> void:
 	if not solved_challenges.has(door.blocked_id):
 		var errors: int = challenge_errors.get(door.blocked_id, 0)
 		var earned := 300 if errors == 0 else (200 if errors == 1 else 100)
-		score += earned
+		_adicionar_pontos(earned)
 		notice = "Desafio concluído: +%s pontos." % earned
 	solved_challenges[door.blocked_id] = true
 	_refresh_score()
@@ -254,35 +254,30 @@ func _near_exit() -> bool:
 	var marker := room.get_node_or_null("Saida/Interacao") as Marker2D
 	return marker != null and player.global_position.distance_to(marker.global_position) <= INTERACTION_RANGE
 
-## Abre primeiro a grade externa; depois libera os controles para a travessia manual.
+## Um único E trava os controles, abre a saída e guia o personagem até o outro lado.
 func _begin_victory_traversal() -> void:
 	if finished or victory_traversal_active or not _near_exit():
+		return
+	var entrada := room.get_node("Saida/Interacao") as Marker2D
+	var passagem := room.get_node_or_null("Saida/Passagem") as Marker2D
+	if passagem == null:
 		return
 	victory_traversal_active = true
 	# Recolhe a placa inteira, inclusive o fundo, quando a grade começa a abrir.
 	room.get_node("Saida/Placa").hide()
 	victory_exit_direction = Map.EXITS[current_room]
 	victory_exit_door = room.doors[victory_exit_direction]
-	player.controls_enabled = false
-	player.velocity = Vector2.ZERO
+	_lock_player()
 	await victory_exit_door.open_escape_passage()
-	if finished or not victory_traversal_active:
+	if finished:
 		return
 	victory_passage_open = true
-	player.controls_enabled = true
-
-## Detecta que os pés do personagem já cruzaram o limiar externo da porta aberta.
-func _has_crossed_victory_exit() -> bool:
-	var marker := room.get_node_or_null("Saida/Passagem") as Marker2D
-	if marker == null:
-		return false
-	var player_local := room.to_local(player.global_position)
-	var marker_local := room.to_local(marker.global_position)
-	if victory_exit_direction == "O":
-		return player_local.x <= marker_local.x
-	if victory_exit_direction == "N":
-		return player_local.y <= marker_local.y
-	return false
+	# Alinha pelo lado de dentro, cruza o batente e some no marcador externo.
+	await player.walk_to_exit_marker(entrada.global_position)
+	await player.walk_to_exit_marker(passagem.global_position, true)
+	player.get_node("AnimatedSprite2D").hide()
+	victory_crossed = true
+	_finish_run(true)
 
 ## Comandos contextuais de inscrição e saída, sem dicas de navegação nesta etapa.
 func _update_interaction_hint() -> void:
@@ -412,10 +407,17 @@ func _refresh_attempts(wrong := false) -> void:
 	label.text = ("Resposta incorreta. " if wrong else "") + "Tentativas: %s/3" % remaining
 	if remaining == 1: label.text += " — Outro erro custará 1 vida."
 
+## Sinaliza a pontuação somente quando a partida concede um bônus.
+func _adicionar_pontos(valor: int) -> void:
+	score += valor
+	get_node("/root/EstadoJogo").play_sfx(som_pontos, -5.0)
+
 ## Perda de vida nunca sela o atalho permanentemente.
 func _lose_life(reason: String) -> void:
 	if finished: return
 	lives = maxi(0, lives - 1)
+	# A primeira queda não entra neste fluxo, pois é apenas um aviso.
+	get_node("/root/EstadoJogo").play_sfx(som_perda_de_vida, -5.0)
 	notice = reason
 	_refresh_score()
 	if lives == 0: _finish_run(false)
@@ -428,17 +430,32 @@ func _finish_run(won: bool) -> void:
 	_lock_player()
 	seal_panel.hide()
 	active_challenge = null
+	# Mantém o bônus da fuga sem tocar a vinheta de pontuação no desabamento.
 	if won: score += 500 + lives * 100
 	_refresh_score()
 	var content = $Resultado/Overlay/Centro/Moldura/Conteudo
 	content.get_node("Titulo").text = "Você escapou!" if won else "Fim da partida"
 	content.get_node("Inscricao").text = ("Bônus de fuga: 500 + %s pelas vidas.\n" % (lives * 100) if won else "Suas vidas se esgotaram.\n") + "Pontuação final: %s   ·   Vidas: %s/3" % [score, lives]
-	# A fuga só dissolve o cenário depois da travessia e conserva a tela final sobre o branco.
+	# O crepitar cede lugar ao vento que acompanha as histórias finais.
+	var sequencia := $SequenciaVitoria
+	var fade_tochas: float = sequencia.dissolve_duration if won else 0.4
+	for emissor: AudioStreamPlayer2D in room.find_children("*", "AudioStreamPlayer2D", true, false):
+		if emissor.bus == &"Ambiente":
+			var apagar_tocha := emissor.create_tween()
+			apagar_tocha.tween_property(emissor, "volume_linear", 0.0, fade_tochas)
+			apagar_tocha.tween_callback(emissor.stop)
+	# A fuga só dissolve o cenário depois da travessia e conserva a tela final sobre o preto.
 	if won:
 		# Oculta os indicadores da partida durante o desmanche da sala.
 		$HUD.hide()
 		var arco := room.get_node_or_null("Saida/Interacao") as Marker2D
-		await $SequenciaVitoria.play(room, victory_exit_door if is_instance_valid(victory_exit_door) else arco)
+		# O vento cede espaço ao desabamento e volta suavemente quando a narrativa começa.
+		var vento: AudioStreamPlayer = $VentoCaverna
+		var volume_original := vento.volume_linear
+		create_tween().tween_property(vento, "volume_linear", 0.0, sequencia.dissolve_duration)
+		# A câmera continua no ponto de fuga enquanto a sala desaba.
+		await sequencia.play(room, victory_exit_door if is_instance_valid(victory_exit_door) else arco, camera)
+		create_tween().tween_property(vento, "volume_linear", volume_original, 0.5)
 		$Resultado.layer = $SequenciaVitoria.layer + 1
 		$Resultado/Overlay.color = Color(0.04, 0.03, 0.07, 0.0)
 	# A fuga revela a história completa em ambas as saídas; zero vidas abre o desfecho de derrota.

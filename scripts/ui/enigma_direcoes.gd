@@ -5,6 +5,12 @@ signal dismissed
 @onready var field: LineEdit = $Fundo/Painel/Resposta
 ## Conecta os controles persistidos; desenho e textos ficam na cena.
 func _ready():
+ # Reusa o clique dos menus na confirmação, no fechamento e nas casas do enigma.
+ var state := get_node_or_null("/root/EstadoJogo")
+ if state != null:
+  for button in $Fundo/Painel.get_children():
+   if button is BaseButton:
+    button.button_down.connect(state.play_button_sound)
  $Fundo/Painel/Confirmar.pressed.connect(_confirm)
  $Fundo/Painel/Fechar.pressed.connect(func(): dismissed.emit())
  field.text_submitted.connect(func(_text): _confirm())

@@ -1,0 +1,53 @@
+[gd_scene load_steps=5 format=3]
+
+[ext_resource type="Texture2D" path="res://docs/history/dungeon_jogavel/sala_jogavel.png" id="sala"]
+[ext_resource type="PackedScene" path="res://scenes/ui/gameplay/hud_status.tscn" id="status"]
+[ext_resource type="PackedScene" path="res://scenes/ui/gameplay/pergaminho.tscn" id="pergaminho"]
+[ext_resource type="PackedScene" path="res://scenes/ui/gameplay/rosa_dos_ventos.tscn" id="rosa"]
+
+; Prévia do HUD em 640 × 360. A captura da sala serve de fundo no editor.
+[node name="PreviaHudRosaDosVentos" type="Control"]
+offset_right = 640.0
+offset_bottom = 360.0
+mouse_filter = 2
+texture_filter = 1
+
+[node name="FundoSala" type="TextureRect" parent="."]
+offset_right = 640.0
+offset_bottom = 360.0
+texture = ExtResource("sala")
+expand_mode = 1
+stretch_mode = 6
+mouse_filter = 2
+
+[node name="Penumbra" type="ColorRect" parent="."]
+offset_right = 640.0
+offset_bottom = 360.0
+color = Color(0.031, 0.02, 0.025, 0.22)
+mouse_filter = 2
+
+[node name="Status" parent="." instance=ExtResource("status")]
+
+[node name="Sala" type="Label" parent="."]
+offset_left = 12.0
+offset_top = 46.0
+theme_override_colors/font_color = Color(0.86, 0.83, 0.72, 1)
+theme_override_colors/font_shadow_color = Color(0, 0, 0, 1)
+theme_override_constants/shadow_offset_x = 1
+theme_override_constants/shadow_offset_y = 1
+theme_override_font_sizes/font_size = 14
+text = "S01 · Aelin"
+mouse_filter = 2
+
+[node name="Pergaminho" parent="." instance=ExtResource("pergaminho")]
+offset_top = 286.0
+
+[node name="Texto" parent="Pergaminho" index="0"]
+offset_bottom = 61.0
+text = "Suba ao norte, sem perder a guia;
+o poente se alcança pelas galerias."
+
+; Rosa proposta, pronta para mover ou redimensionar pelo Inspector.
+[node name="RosaDosVentos" parent="." instance=ExtResource("rosa")]
+
+[editable path="Pergaminho"]

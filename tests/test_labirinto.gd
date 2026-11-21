@@ -254,7 +254,7 @@ func run() -> void:
 		report.movement.append({"direction":str(direction),"speed":speed})
 	check(game.get_node("Atmosfera/Vinheta").size==Vector2(640,360),"Vignette not covering viewport")
 	check(game.camera.zoom==Vector2.ONE,"Zoom changed")
-	# As duas saídas exigem abertura visual e travessia física antes da vitória.
+	# Cada saída abre e conduz o personagem pela travessia com um único E.
 	for id: String in ["S14", "S21"]:
 		game.load_room(id)
 		await frames(3)
@@ -266,15 +266,12 @@ func run() -> void:
 			await get_tree().physics_frame
 			opening_wait += 1
 		check(door.opened and not game.finished, "Victory gate failed to open before crossing: " + id)
-		var move_action := "move_left" if id == "S14" else "move_up"
-		Input.action_press(move_action)
 		var victory_wait := 0
 		while not game.get("victory_crossed") and victory_wait < 180:
 			await get_tree().physics_frame
 			victory_wait += 1
-		Input.action_release(move_action)
 		check(game.get("victory_crossed"), "Player did not cross victory gate: " + id)
-		while not game.get_node("Historia/Fuga").visible and victory_wait < 500:
+		while not game.get_node("Historia/Fuga").visible and victory_wait < 620:
 			await get_tree().physics_frame
 			victory_wait += 1
 		# As duas saídas abrem a mesma história, que antecede o placar.

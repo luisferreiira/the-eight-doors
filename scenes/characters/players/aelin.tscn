@@ -9,6 +9,7 @@
 [ext_resource type="Texture2D" uid="uid://cutnkgarkxolr" path="res://assets/characters/aelin/normalized/idle_left.png" id="8_85p8a"]
 [ext_resource type="Texture2D" uid="uid://dholo6gflyi7q" path="res://assets/characters/aelin/normalized/idle_front.png" id="9_ksmoq"]
 [ext_resource type="Script" uid="uid://du1u33331ilft" path="res://scripts/characters/personagem_top_down.gd" id="10_movimento"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/passo_pedra_teste.mp3" id="passo_pedra_teste"]
 [ext_resource type="Texture2D" uid="uid://c2vmniabhdy4a" path="res://assets/characters/aelin/correndo/run_left.png" id="10_oiggy"]
 [ext_resource type="Texture2D" uid="uid://q3q0b86cyulb" path="res://assets/characters/aelin/correndo/run_right.png" id="11_oiggy"]
 
@@ -381,6 +382,8 @@ height = 48.0
 texture_filter = 1
 collision_layer = 2
 script = ExtResource("10_movimento")
+; Vincula a pisada de referência para o teste.
+footstep_stream = ExtResource("passo_pedra_teste")
 
 [node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="." unique_id=753489796]
 position = Vector2(0, -30)

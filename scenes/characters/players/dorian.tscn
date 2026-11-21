@@ -10,6 +10,7 @@
 [ext_resource type="Texture2D" uid="uid://d2wmmgo2n3kw4" path="res://assets/characters/dorian/normalized/idle_front.png" id="9_7a0v0"]
 [ext_resource type="Texture2D" uid="uid://cptasadlapjts" path="res://assets/characters/dorian/correndo/boy_run_left.png" id="10_ab0go"]
 [ext_resource type="Script" uid="uid://du1u33331ilft" path="res://scripts/characters/personagem_top_down.gd" id="10_movimento"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/passo_pedra_teste.mp3" id="passo_pedra_teste"]
 [ext_resource type="Texture2D" uid="uid://ddb7tpaauowpj" path="res://assets/characters/dorian/correndo/boy_run_right.png" id="11_rvc1m"]
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_4l44t"]
@@ -409,6 +410,8 @@ height = 52.0
 texture_filter = 1
 collision_layer = 2
 script = ExtResource("10_movimento")
+; Vincula a pisada de referência para o teste.
+footstep_stream = ExtResource("passo_pedra_teste")
 
 [node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="." unique_id=13826403]
 position = Vector2(0, -32)

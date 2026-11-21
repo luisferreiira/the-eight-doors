@@ -1,7 +1,9 @@
-[gd_scene load_steps=9 format=3]
+[gd_scene load_steps=10 format=3]
 
 [ext_resource type="Texture2D" path="res://assets/environments/generated/dungeon_central/atlas_sala_central.png" id="atlas"]
 [ext_resource type="Shader" path="res://assets/shaders/chama_tocha.gdshader" id="shader"]
+
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/tocha_crepitar.mp3" id="crepitar_tocha"]
 
 [sub_resource type="AtlasTexture" id="tocha"]
 atlas = ExtResource("atlas")
@@ -55,6 +57,16 @@ color = Color(1, 0.62, 0.31, 1)
 energy = 0.62
 texture = SubResource("halo")
 texture_scale = 0.95
+
+; Posiciona o crepitar na chama e reduz o volume à distância.
+[node name="Crepitar" type="AudioStreamPlayer2D" parent="."]
+position = Vector2(14, 20)
+stream = ExtResource("crepitar_tocha")
+volume_db = -14.0
+autoplay = true
+max_distance = 260.0
+attenuation = 2.0
+bus = &"Ambiente"
 
 [node name="AnimationPlayer" type="AnimationPlayer" parent="."]
 libraries = {&"": SubResource("animacoes")}

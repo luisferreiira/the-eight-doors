@@ -13,7 +13,7 @@ var blocked_id: String = ""
 ## A grade sobe antes de liberar a passagem; valores ajustáveis no Inspector.
 @export var opening_duration := 0.65
 @export var opening_height := 48.0
-## Som opcional atribuído às grades no Inspector; nulo até haver um áudio próprio.
+## Som opcional atribuído às grades pelo Inspector.
 @export var opening_sound: AudioStream
 var opening := false
 
@@ -46,9 +46,7 @@ func configure(id: String, target: String, blocked: String = "", solved: bool = 
 func open_passage() -> void:
 	if opened or opening or destination.is_empty(): return
 	opening = true
-	# O efeito começa no mesmo instante da animação e só é solicitado uma vez.
-	# Resolve o serviço de áudio quando a porta abre.
-	get_node("/root/EstadoJogo").play_sfx(opening_sound)
+	_tocar_grade()
 	var grade := get_node_or_null("VisualEspecial/Grade") as Sprite2D
 	if grade == null: grade = $GradeFechada
 	var tween := create_tween().set_parallel()
@@ -61,7 +59,7 @@ func open_passage() -> void:
 	$GradeFechada.hide()
 	$PlanoDaPorta/BloqueioFechado/Forma.set_deferred("disabled", true)
 
-## Abre uma saída externa em sua direção de passagem e deixa a grade aberta.
+## Abre a saída em silêncio, reservando o som para o desabamento após a travessia.
 func open_escape_passage() -> void:
 	if opened or opening:
 		return
@@ -78,6 +76,18 @@ func open_escape_passage() -> void:
 	gate.hide()
 	$GradeFechada.hide()
 	$PlanoDaPorta/BloqueioFechado/Forma.set_deferred("disabled", true)
+
+## Suaviza o fim do recorte da grade e mantém o som abaixo dos avisos do jogo.
+func _tocar_grade() -> void:
+	if opening_sound == null:
+		return
+	var audio := get_node("/root/EstadoJogo")
+	var player: AudioStreamPlayer = audio.play_sfx(opening_sound, -16.0)
+	var fim := minf(opening_duration, opening_sound.get_length())
+	var duracao_fade := minf(0.24, fim * 0.5)
+	var fade := player.create_tween()
+	fade.tween_property(player, "volume_linear", 0.0, duracao_fade).set_delay(fim - duracao_fade)
+	fade.tween_callback(player.queue_free)
 
 ## Usa o marcador editável de chegada, preservando ajustes feitos no Inspector.
 func spawn_position() -> Vector2:

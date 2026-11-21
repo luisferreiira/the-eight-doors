@@ -1,0 +1,92 @@
+[gd_scene format=3]
+
+; Rosa de oito pontas sem letras, fixa no canto inferior esquerdo da área de HUD.
+[node name="RosaDosVentos" type="Control"]
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_left = 12.0
+offset_top = -62.0
+offset_right = 62.0
+offset_bottom = -12.0
+grow_vertical = 0
+mouse_filter = 2
+
+; Moldura de bronze envelhecido e face escura para leitura sobre o piso.
+[node name="Sombra" type="Polygon2D" parent="."]
+color = Color(0.038, 0.027, 0.023, 0.94)
+polygon = PackedVector2Array(13, 2, 37, 2, 50, 15, 50, 35, 37, 48, 13, 48, 0, 35, 0, 15)
+
+[node name="Moldura" type="Polygon2D" parent="."]
+color = Color(0.51, 0.38, 0.24, 1)
+polygon = PackedVector2Array(14, 1, 36, 1, 49, 14, 49, 36, 36, 49, 14, 49, 1, 36, 1, 14)
+
+[node name="Face" type="Polygon2D" parent="."]
+color = Color(0.115, 0.086, 0.065, 1)
+polygon = PackedVector2Array(15, 3, 35, 3, 47, 15, 47, 35, 35, 47, 15, 47, 3, 35, 3, 15)
+
+[node name="Gravura" type="Polygon2D" parent="."]
+color = Color(0.3, 0.221, 0.144, 1)
+polygon = PackedVector2Array(18, 7, 32, 7, 43, 18, 43, 32, 32, 43, 18, 43, 7, 32, 7, 18)
+
+[node name="CentroEscuro" type="Polygon2D" parent="."]
+color = Color(0.115, 0.086, 0.065, 1)
+polygon = PackedVector2Array(19, 8, 31, 8, 42, 19, 42, 31, 31, 42, 19, 42, 8, 31, 8, 19)
+
+; As quatro pontas diagonais são menores para lembrar as oito direções das portas.
+[node name="Diagonal1" type="Polygon2D" parent="."]
+color = Color(0.61, 0.455, 0.282, 1)
+polygon = PackedVector2Array(35.61, 14.39, 28.75, 25.92, 24.29, 25.71, 24.08, 21.25)
+
+[node name="Diagonal2" type="Polygon2D" parent="."]
+color = Color(0.61, 0.455, 0.282, 1)
+polygon = PackedVector2Array(35.61, 35.61, 24.08, 28.75, 24.29, 24.29, 28.75, 24.08)
+
+[node name="Diagonal3" type="Polygon2D" parent="."]
+color = Color(0.61, 0.455, 0.282, 1)
+polygon = PackedVector2Array(14.39, 35.61, 21.25, 24.08, 25.71, 24.29, 25.92, 28.75)
+
+[node name="Diagonal4" type="Polygon2D" parent="."]
+color = Color(0.61, 0.455, 0.282, 1)
+polygon = PackedVector2Array(14.39, 14.39, 25.92, 21.25, 25.71, 25.71, 21.25, 25.92)
+
+; As quatro pontas principais têm o mesmo destaque e não marcam um caminho.
+
+[node name="Ponta1Luz" type="Polygon2D" parent="."]
+color = Color(0.88, 0.71, 0.45, 1)
+polygon = PackedVector2Array(25, 6, 25, 27, 20.8, 21.6)
+
+[node name="Ponta1Sombra" type="Polygon2D" parent="."]
+color = Color(0.64, 0.47, 0.29, 1)
+polygon = PackedVector2Array(25, 6, 29.2, 21.6, 25, 27)
+
+[node name="Ponta2Luz" type="Polygon2D" parent="."]
+color = Color(0.88, 0.71, 0.45, 1)
+polygon = PackedVector2Array(44, 25, 23, 25, 28.4, 20.8)
+
+[node name="Ponta2Sombra" type="Polygon2D" parent="."]
+color = Color(0.64, 0.47, 0.29, 1)
+polygon = PackedVector2Array(44, 25, 28.4, 29.2, 23, 25)
+
+[node name="Ponta3Luz" type="Polygon2D" parent="."]
+color = Color(0.88, 0.71, 0.45, 1)
+polygon = PackedVector2Array(25, 44, 25, 23, 29.2, 28.4)
+
+[node name="Ponta3Sombra" type="Polygon2D" parent="."]
+color = Color(0.64, 0.47, 0.29, 1)
+polygon = PackedVector2Array(25, 44, 20.8, 28.4, 25, 23)
+
+[node name="Ponta4Luz" type="Polygon2D" parent="."]
+color = Color(0.88, 0.71, 0.45, 1)
+polygon = PackedVector2Array(6, 25, 27, 25, 21.6, 29.2)
+
+[node name="Ponta4Sombra" type="Polygon2D" parent="."]
+color = Color(0.64, 0.47, 0.29, 1)
+polygon = PackedVector2Array(6, 25, 21.6, 20.8, 27, 25)
+
+[node name="Eixo" type="Polygon2D" parent="."]
+color = Color(0.41, 0.294, 0.173, 1)
+polygon = PackedVector2Array(25, 22, 28, 25, 25, 28, 22, 25)
+
+[node name="Pino" type="Polygon2D" parent="."]
+color = Color(0.88, 0.71, 0.45, 1)
+polygon = PackedVector2Array(25, 23.4, 26.6, 25, 25, 26.6, 23.4, 25)

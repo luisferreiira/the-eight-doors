@@ -37,6 +37,13 @@ func _ready() -> void:
 	clue.text = inscription
 	feedback.text = initial_message
 	content.custom_minimum_size.x = panel_width
+	# Reusa o clique dos menus nas opções e ações dos enigmas de sequência.
+	var state := get_node_or_null("/root/EstadoJogo")
+	if state != null:
+		for container in [choices, actions]:
+			for button in container.get_children():
+				if button is BaseButton:
+					button.button_down.connect(state.play_button_sound)
 	for index in range(choices.get_child_count()):
 		var button := choices.get_child(index) as Button
 		button.visible = index < choice_names.size()

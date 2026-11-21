@@ -277,11 +277,8 @@ Essa cena serve para visualizar a distribuição. O jogo carrega as cenas indivi
 ## 16. Arquivos de suporte e versões anteriores
 
 - `scripts/world/passagem_preparada.gd`: guarda dados de uma passagem futura; ainda é referenciado em `scenes/world/environments/sala_central_jogavel.tscn`. Não é o controlador das portas do labirinto atual.
-- `scripts/world/passagem_lateral.gd`: controlador simples que alterna bloqueio e emite um sinal de passagem. Não foi encontrada referência a ele nas cenas atuais pesquisadas.
-- `scripts/camera/camera_sala_central.gd`: enquadramento automático de uma sala inteira. Não foi encontrada referência a ele nas cenas atuais pesquisadas; a exploração usa `camera_exploracao.gd`.
 - `tests/`: verificações automatizadas e cenas/scripts de teste; não são o fluxo normal da partida.
 - `docs/history/tools_legadas/`: ferramentas históricas de montagem/auditoria, separadas do funcionamento normal do jogo.
-- `addons/`: integrações de desenvolvimento. Os Autoloads MCPRuntime e `_mcp_game_helper` vêm dessas integrações, não das regras de personagens, portas ou desafios.
 - `.gd.uid`: identificadores de recursos usados pela Godot, não outros scripts de comportamento.
 
 ## Consulta rápida: onde mexer

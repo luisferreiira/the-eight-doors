@@ -19,8 +19,6 @@ config/icon="res://icon.svg"
 
 EstadoJogo="*res://scripts/autoload/estado_jogo.gd"
 PauseOverlay="*res://scripts/autoload/pause_overlay.gd"
-MCPRuntime="*res://addons/godot_mcp/runtime/mcp_runtime.gd"
-_mcp_game_helper="*res://addons/godot_ai/runtime/game_helper.gd"
 
 [display]
 
@@ -30,10 +28,6 @@ window/size/mode=3
 window/size/window_width_override=1280
 window/size/window_height_override=720
 window/stretch/mode="viewport"
-
-[editor_plugins]
-
-enabled=PackedStringArray("res://addons/godot_ai/plugin.cfg")
 
 [input]
 

@@ -32,11 +32,11 @@ Gameplay autoral documentado: `labirinto.gd`, `mapa.gd`, `sala.gd`, `porta.gd`, 
 
 O mapa do editor usa `tools/editor/mapa_editor.gd`. Os testes atuais incluem `test_labirinto.gd` e `runtime_labirinto.gd`. Geradores e auditorias antigos estão em `docs/history/tools_legadas`, com `.gdignore` para evitar a importação pela Godot. Esses scripts foram preservados para consulta e podem depender de caminhos antigos.
 
-Históricos: `passagem_preparada.gd`, `passagem_lateral.gd` e `camera_sala_central.gd` não são usados pela expansão. Não foram comentados ou refatorados.
+O protótipo de sala central mantém `passagem_preparada.gd` para seus pontos de passagem. O labirinto usa `porta.gd` e `camera_exploracao.gd`.
 
 Autoloads de gameplay: `EstadoJogo` gerencia seleção, música e volume; `PauseOverlay` cria a pausa, reinicia a partida com o mesmo personagem e retorna ao menu. Menus usam resolução lógica de 1280×720; o labirinto mantém 640×360 e a escala proporcional do projeto. A pausa usa CanvasLayer 80, abaixo do fade 100, e recusa abertura durante travessias.
 
-Autoloads de infraestrutura existentes: MCPRuntime (`addons/godot_mcp/runtime/mcp_runtime.gd`, agora referenciado por caminho para não depender do cache de UIDs) e `_mcp_game_helper` (`addons/godot_ai/runtime/game_helper.gd`). Seus scripts permanecem intactos. O plugin de editor Godot AI e Ziva também não foram documentados nem alterados.
+A execução usa os autoloads de gameplay. As integrações de IA do editor foram removidas da configuração do projeto.
 
 ## Preservação e testes
 Backup dos arquivos modificados: `backups/mapa_fade_documentacao_2026-10-30/`. Não há repositório Git neste diretório. A sala-base não foi regenerada; sprites, SpriteFrames, cenas de personagens e vinheta não foram alterados.

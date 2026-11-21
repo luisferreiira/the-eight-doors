@@ -70,6 +70,10 @@ func run():
  # A derrota bloqueia a partida e mostra a história antes do resultado.
  var story = game.get_node("Historia/Derrota")
  check(story.visible and not game.get_node("Resultado").visible, "História de derrota ausente")
+ # O desfecho de derrota usa o vento da caverna como fundo.
+ var wind: AudioStreamPlayer = game.get_node("VentoCaverna")
+ check(wind.playing and wind.volume_linear > 0.0, "Derrota sem vento")
+ check(not root.get_node("EstadoJogo/MenuMusic").playing, "Derrota com trilha")
  var advance: Button = story.get_node("Acoes/Avancar")
  advance.pressed.emit()
  await create_timer(1.1).timeout

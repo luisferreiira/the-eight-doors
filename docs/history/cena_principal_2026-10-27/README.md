@@ -140,7 +140,7 @@ Antes, extraído da gravação:
 
 Depois, captura do jogo via MCP:
 
-![Centro](mcp_centro.png)
+![Centro](depois_centro.png)
 
 ![Porta norte](mcp_norte.png)
 

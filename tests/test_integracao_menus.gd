@@ -1,7 +1,8 @@
 extends SceneTree
 ## Executar com --headless --path . --script tests/test_integracao_menus.gd.
 ## Sem --headless, acrescentar -- --capture para salvar as telas renderizadas.
-const OUT := "res://docs/history/integracao_menus_2026-11-03/"
+# Grava capturas e relatórios de cada execução no cache local ignorado pelo Git.
+const OUT := "res://.godot/"
 const MENU := "res://scenes/ui/menus/MenuInicial.tscn"
 const CHOICE := "res://scenes/ui/menus/EscolhaPersonagem.tscn"
 var failures: Array[String] = []
@@ -89,6 +90,7 @@ func run() -> void:
 	current_scene.play.pressed.emit() # Cliques duplicados não podem criar duas trocas.
 	await wait_seconds(1.1)
 	check(current_scene.scene_file_path == CHOICE, "Play não abriu escolha")
+	check(state._music_player.playing, "Seleção sem trilha")
 	current_scene.next_button.pressed.emit()
 	await wait_seconds(0.5)
 	check(current_scene.scene_file_path == CHOICE, "Next sem seleção iniciou o jogo")
@@ -118,6 +120,8 @@ func run() -> void:
 		await wait_seconds(0.8)
 		# A seleção abre a história antes de iniciar o jogo com o personagem escolhido.
 		check(current_scene.scene_file_path == "res://scenes/ui/historia/abertura.tscn", "Seleção não abriu a história")
+		# Confere a troca de trilha para o ambiente no início da exploração.
+		check(state._music_player.playing, "Abertura sem trilha")
 		var abertura := current_scene
 		var pular: Button = abertura.get_node("Acoes/Pular")
 		check(pular.tooltip_text == "Pular história", "Dica de pular incorreta")
@@ -127,6 +131,8 @@ func run() -> void:
 		await wait_seconds(abertura.duracao_fade + 0.1)
 		await frames()
 		var game := current_scene
+		check(not state._music_player.playing, "Trilha tocou durante a exploração")
+		check(game.get_node("VentoCaverna").playing, "Exploração sem vento")
 		check(game.player.name == expected, "Instanciou personagem errado: " + expected)
 		check(root.content_scale_size == Vector2i(640,360), "Câmera perdeu resolução de gameplay")
 		check(game.current_room in game.Map.START_ROOMS, "Início fora das salas seguras")

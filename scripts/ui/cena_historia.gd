@@ -37,7 +37,9 @@ func _ready() -> void:
 		avancar.button_down.connect(state.play_button_sound)
 		pular.button_down.connect(state.play_button_sound)
 	if abrir_gameplay:
-		state.configurar_tela(false)
+		# Mantém a música na abertura com a mesma resolução do gameplay.
+		if state != null:
+			state.configurar_tela(false, true)
 		iniciar()
 
 ## Destaca o botão sob o cursor ou com foco de teclado.

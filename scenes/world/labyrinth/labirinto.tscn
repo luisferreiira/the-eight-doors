@@ -1,4 +1,4 @@
-[gd_scene load_steps=9 format=3]
+[gd_scene load_steps=21 format=3]
 
 [ext_resource type="Script" path="res://scripts/world/labirinto.gd" id="1"]
 [ext_resource type="PackedScene" path="res://scenes/world/environments/atmosfera.tscn" id="2"]
@@ -18,10 +18,27 @@
 [ext_resource type="PackedScene" path="res://scenes/ui/gameplay/hud_status.tscn" id="status"]
 [ext_resource type="PackedScene" path="res://scenes/ui/historia/fuga.tscn" id="fuga"]
 [ext_resource type="PackedScene" path="res://scenes/ui/historia/derrota.tscn" id="derrota"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/vento_caverna.mp3" id="vento_caverna"]
+
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/perda_de_vida.wav" id="perda_de_vida"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/selo_resolvido.wav" id="selo_resolvido"]
+
+[ext_resource type="PackedScene" path="res://scenes/ui/gameplay/rosa_dos_ventos.tscn" id="rosa_dos_ventos"]
+
 [node name="Labirinto" type="Node2D"]
 script = ExtResource("1")
+; Efeitos de mudança efetiva de vidas e pontos.
+som_perda_de_vida = ExtResource("perda_de_vida")
+som_pontos = ExtResource("selo_resolvido")
 
 [node name="Atmosfera" parent="." instance=ExtResource("2")]
+
+; Mantém o vento contínuo enquanto o jogador muda de sala.
+[node name="VentoCaverna" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("vento_caverna")
+volume_db = -24.0
+autoplay = true
+bus = &"Ambiente"
 
 [node name="HUD" type="CanvasLayer" parent="."]
 layer = 11
@@ -62,6 +79,9 @@ text = "Suba ao norte, sem perder a guia;\no poente se alcança pelas galerias."
 
 ; Corações e pontos usam uma cena visual própria.
 [node name="Status" parent="HUD" instance=ExtResource("status")]
+
+; Mantém as oito direções visíveis sem indicar a solução das pistas.
+[node name="RosaDosVentos" parent="HUD" instance=ExtResource("rosa_dos_ventos")]
 [node name="Resultado" parent="." instance=ExtResource("resultado")]
 visible = false
 layer = 90

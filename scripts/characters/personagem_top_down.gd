@@ -15,6 +15,8 @@ var facing: String = "frente"
 @onready var sprite: AnimatedSprite2D = $AnimatedSprite2D
 var _footstep_player: AudioStreamPlayer
 var _footstep_distance_accumulated := 0.0
+## A caminhada guiada assume o movimento durante a saída.
+var _guided_walk: Tween
 
 ## Inicializa movimento flutuante e animação parada ao entrar na árvore.
 func _ready() -> void:
@@ -31,8 +33,10 @@ func _ready() -> void:
 		get_node("/root/EstadoJogo").register_sfx_player(_footstep_player)
 	_update_animation(Vector2.ZERO)
 
-## Lê WASD normalizado, aplica velocidade e move com colisões. O bloqueio de controles produz vetor zero.
+## Lê WASD na exploração e preserva a caminhada guiada quando os controles estão bloqueados.
 func _physics_process(_delta: float) -> void:
+	if _guided_walk != null:
+		return
 	var direction := Input.get_vector("move_left", "move_right", "move_up", "move_down") if controls_enabled else Vector2.ZERO
 	# A animação acompanha o deslocamento real, inclusive na sala invertida.
 	if inverted_controls: direction = -direction
@@ -45,11 +49,33 @@ func _physics_process(_delta: float) -> void:
 	_update_animation(actual_motion)
 	_update_door_depth()
 
-## Conta somente distância física percorrida; colisão, bloqueio ou pausa interrompem o áudio.
+## Caminha entre os pontos editáveis da saída e usa a animação e os passos do personagem.
+func walk_to_exit_marker(target: Vector2, fade_sprite := false) -> void:
+	var distance := global_position.distance_to(target)
+	if distance < 0.01:
+		return
+	var duration := distance / speed
+	_guided_walk = create_tween().set_process_mode(Tween.TWEEN_PROCESS_PHYSICS)
+	_guided_walk.tween_method(_advance_guided_walk, global_position, target, duration)
+	if fade_sprite:
+		var fade_duration := minf(duration, 0.24)
+		_guided_walk.parallel().tween_property(sprite, "modulate:a", 0.0, fade_duration).set_delay(duration - fade_duration)
+	await _guided_walk.finished
+	_guided_walk = null
+
+## Atualiza a apresentação pela distância percorrida entre dois quadros da caminhada.
+func _advance_guided_walk(next_position: Vector2) -> void:
+	var motion := next_position - global_position
+	global_position = next_position
+	_update_footsteps(motion.length())
+	_update_animation(motion)
+	_update_door_depth()
+
+## Conta somente distância percorrida e interrompe passos na pausa ou quando o personagem para.
 func _update_footsteps(distance_moved: float) -> void:
 	if _footstep_player == null:
 		return
-	if not controls_enabled or get_tree().paused or distance_moved <= 0.01:
+	if get_tree().paused or distance_moved <= 0.01 or (not controls_enabled and _guided_walk == null):
 		_footstep_distance_accumulated = 0.0
 		_footstep_player.stop()
 		return

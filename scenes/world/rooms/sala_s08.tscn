@@ -8,6 +8,7 @@
 [ext_resource type="Texture2D" path="res://assets/environments/generated/dungeon_central/refino/murinho_recuperado.png" id="6_j6g4s"]
 [ext_resource type="PackedScene" path="res://scenes/world/environments/tocha_animada.tscn" id="7_rx388"]
 [ext_resource type="Script" path="res://scripts/world/porta.gd" id="8_hhyl6"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/grade_correntes_teste.mp3" id="grade_correntes_teste"]
 [ext_resource type="PackedScene" path="res://scenes/world/doors/runas_n.tscn" id="9_a7550"]
 [ext_resource type="PackedScene" path="res://scenes/world/doors/runas_ne.tscn" id="10_xxbxn"]
 [ext_resource type="PackedScene" path="res://scenes/world/doors/runas_l.tscn" id="11_sih27"]
@@ -9525,6 +9526,8 @@ collision_layer = 0
 collision_mask = 2
 monitorable = false
 script = ExtResource("8_hhyl6")
+; Vincula a abertura com correntes para o teste.
+opening_sound = ExtResource("grade_correntes_teste")
 
 [node name="ZonaDeteccaoInativa" type="CollisionShape2D" parent="Passagens/Porta_Norte" unique_id=622914928]
 position = Vector2(-4, -21)
@@ -9558,6 +9561,8 @@ collision_layer = 0
 collision_mask = 2
 monitorable = false
 script = ExtResource("8_hhyl6")
+; Vincula a abertura com correntes para o teste.
+opening_sound = ExtResource("grade_correntes_teste")
 direcao = "Nordeste"
 
 [node name="ZonaDeteccaoInativa" type="CollisionShape2D" parent="Passagens/Porta_Nordeste" unique_id=1653433466]
@@ -9595,6 +9600,8 @@ collision_layer = 0
 collision_mask = 2
 monitorable = false
 script = ExtResource("8_hhyl6")
+; Vincula a abertura com correntes para o teste.
+opening_sound = ExtResource("grade_correntes_teste")
 direcao = "Leste"
 
 [node name="ZonaDeteccaoInativa" type="CollisionShape2D" parent="Passagens/Porta_Leste" unique_id=1301020393]
@@ -9638,6 +9645,8 @@ collision_layer = 0
 collision_mask = 2
 monitorable = false
 script = ExtResource("8_hhyl6")
+; Vincula a abertura com correntes para o teste.
+opening_sound = ExtResource("grade_correntes_teste")
 direcao = "Sudeste"
 
 [node name="ZonaDeteccaoInativa" type="CollisionShape2D" parent="Passagens/Porta_Sudeste" unique_id=519938057]
@@ -9675,6 +9684,8 @@ collision_layer = 0
 collision_mask = 2
 monitorable = false
 script = ExtResource("8_hhyl6")
+; Vincula a abertura com correntes para o teste.
+opening_sound = ExtResource("grade_correntes_teste")
 direcao = "Sul"
 
 [node name="ZonaDeteccaoInativa" type="CollisionShape2D" parent="Passagens/Porta_Sul" unique_id=542416478]
@@ -9713,6 +9724,8 @@ collision_layer = 0
 collision_mask = 2
 monitorable = false
 script = ExtResource("8_hhyl6")
+; Vincula a abertura com correntes para o teste.
+opening_sound = ExtResource("grade_correntes_teste")
 direcao = "Sudoeste"
 
 [node name="ZonaDeteccaoInativa" type="CollisionShape2D" parent="Passagens/Porta_Sudoeste" unique_id=1864732666]
@@ -9750,6 +9763,8 @@ collision_layer = 0
 collision_mask = 2
 monitorable = false
 script = ExtResource("8_hhyl6")
+; Vincula a abertura com correntes para o teste.
+opening_sound = ExtResource("grade_correntes_teste")
 direcao = "Oeste"
 
 [node name="ZonaDeteccaoInativa" type="CollisionShape2D" parent="Passagens/Porta_Oeste" unique_id=97763530]
@@ -9791,6 +9806,8 @@ collision_layer = 0
 collision_mask = 2
 monitorable = false
 script = ExtResource("8_hhyl6")
+; Vincula a abertura com correntes para o teste.
+opening_sound = ExtResource("grade_correntes_teste")
 direcao = "Noroeste"
 
 [node name="ZonaDeteccaoInativa" type="CollisionShape2D" parent="Passagens/Porta_Noroeste" unique_id=562588215]
