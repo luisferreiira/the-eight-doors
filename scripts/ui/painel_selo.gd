@@ -1,3 +1,4 @@
+# Controla a seleção e confirmação do enigma do selo.
 extends CanvasLayer
 
 signal confirmed(sequence: Array[String])

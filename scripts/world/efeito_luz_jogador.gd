@@ -1,3 +1,4 @@
+# Atualiza o efeito de luz que acompanha o personagem.
 extends Node2D
 
 @onready var luz: PointLight2D = $Luz

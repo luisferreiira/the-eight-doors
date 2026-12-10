@@ -303,6 +303,7 @@ func _lock_player() -> void:
 func blocks_pause_menu() -> bool:
 	return transitioning or unlocking or falling or finished or victory_traversal_active
 
+# Indica se a pausa está bloqueada durante uma transição.
 func blocks_pause() -> bool:
 	return finished or transitioning or unlocking or falling or victory_traversal_active or (is_instance_valid(seal_panel) and seal_panel.visible)
 

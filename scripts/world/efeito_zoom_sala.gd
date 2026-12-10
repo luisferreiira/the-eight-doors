@@ -1,3 +1,4 @@
+# Controla o efeito de zoom aplicado à sala.
 extends Node2D
 
 ## Fator de aproximação lido pelo controlador ao carregar a sala.

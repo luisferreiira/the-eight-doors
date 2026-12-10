@@ -1,23 +1,30 @@
+# Verifica pontuação e perda de vidas.
 extends SceneTree
 var failures = []
 var game
+# Agenda a execução inicial da rotina.
 func _initialize(): call_deferred("run")
+# Registra a falha quando a condição esperada não é atendida.
 func check(ok, message):
  if not ok: failures.append(message)
+# Abre a porta indicada para preparar a verificação.
 func open_door(room_id, direction):
  game.load_room(room_id,direction)
  var event = InputEventAction.new()
  event.action = "interact"
  event.pressed = true
  game._unhandled_input(event)
+# Envia a resposta de teste ao desafio ativo.
 func answer(text):
  game.seal_panel.field.text = text
  game.seal_panel._confirm()
+# Cria uma nova partida para a verificação.
 func new_game():
  game = load("res://scenes/world/labyrinth/labirinto.tscn").instantiate()
  game.random_spawn = false
  root.add_child(game)
  current_scene = game
+# Executa a sequência principal desta verificação.
 func run():
  new_game()
  await physics_frame

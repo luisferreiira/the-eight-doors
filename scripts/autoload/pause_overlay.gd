@@ -1,3 +1,4 @@
+# Controla a pausa e as transições do jogo.
 extends CanvasLayer
 
 ## Interfaces persistidas e editáveis no 2D; o autoload cuida somente do comportamento.
@@ -15,6 +16,7 @@ var _changing_scene := false
 ## Recupera o campo de resposta após continuar, sem apagar a tentativa.
 var _previous_focus: Control
 
+# Prepara o nó e conecta os sinais necessários.
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	layer = 80
@@ -60,6 +62,7 @@ func _refresh_for_scene(_scene_root: Node = null) -> void:
 	_shade.visible = gameplay and get_tree().paused
 	_pause_panel.visible = gameplay and get_tree().paused
 
+# Pausa a partida e mostra os controles de pausa.
 func _pause_game() -> void:
 	if not _is_gameplay() or _changing_scene or get_tree().paused:
 		return
@@ -73,6 +76,7 @@ func _pause_game() -> void:
 	_pause_panel.visible = true
 	_resume_button.grab_focus()
 
+# Retoma a partida e fecha os controles de pausa.
 func _resume_game() -> void:
 	if _changing_scene: return
 	get_tree().paused = false
@@ -80,11 +84,13 @@ func _resume_game() -> void:
 	_resume_button.release_focus()
 	if is_instance_valid(_previous_focus): _previous_focus.grab_focus()
 
+# Reinicia a fase que está aberta.
 func _restart_current_scene() -> void:
 	if not _is_gameplay() or _changing_scene: return
 	_changing_scene = true
 	call_deferred("_change_scene", true)
 
+# Volta ao menu inicial.
 func _return_to_menu() -> void:
 	if not _is_gameplay() or _changing_scene: return
 	_changing_scene = true

@@ -1,3 +1,4 @@
+# Aplica o escurecimento e a revelação entre cenas.
 extends CanvasLayer
 ## TransicaoFade: sobreposição persistente criada por Labirinto.
 ## Usa Tween e ColorRect nativos; não depende da câmera nem da sala removida.

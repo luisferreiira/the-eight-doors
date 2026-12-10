@@ -1,3 +1,4 @@
+# Configura uma passagem entre cenas de sala.
 extends Area2D
 ## Apenas dados para uma futura transicao. Nao emite sinais nem troca cenas.
 ## A grade e seu bloqueio permanecem fechados ate essa mecanica ser implementada.

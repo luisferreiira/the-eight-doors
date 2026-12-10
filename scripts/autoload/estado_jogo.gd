@@ -1,3 +1,4 @@
+# Gerencia os dados globais, a música e os efeitos sonoros do jogo.
 extends Node
 
 ## Estado compartilhado pelas telas e pelo labirinto. IDs da seleção original.
@@ -12,7 +13,7 @@ const BUTTON_SOUND_PATH := "res://assets/audio/sfx/botao.mp3"
 const VOLUME_ICON_PATHS := [
 	"res://assets/ui/volume_maximo.png",
 	"res://assets/ui/volume_medio.png",
-	"res://assets/ui/volume_mudo.png"
+    "res://assets/ui/volume_mudo.png"
 ]
 const VOLUME_DB := [0.0, -6.0206, -80.0]
 
@@ -24,6 +25,7 @@ var _volume_level := 0
 var personagem_selecionado: String = ""
 var cena_gameplay: String = "res://scenes/world/labyrinth/labirinto.tscn"
 
+# Retorna a cena do personagem selecionado.
 func cena_personagem() -> PackedScene:
 	return PERSONAGENS.get(personagem_selecionado) as PackedScene
 
@@ -37,6 +39,7 @@ func configurar_tela(menu: bool, abertura := false) -> void:
 	elif _music_player != null:
 		_music_player.stop()
 
+# Prepara o nó e conecta os sinais necessários.
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	_music_player = AudioStreamPlayer.new()
@@ -56,14 +59,17 @@ func _ready() -> void:
 		_volume_icons.append(load(icon_path) as Texture2D)
 	_apply_volume()
 
+# Garante que a música do menu esteja tocando.
 func ensure_menu_music() -> void:
 	if _music_player != null and not _music_player.playing:
 		_music_player.play()
 
+# Reproduz o som de confirmação dos botões.
 func play_button_sound() -> void:
 	if _button_player != null:
 		_button_player.play()
 
+# Cria e configura o controle de volume da interface.
 func add_volume_control(parent: Control, ui_scale: float = 1.0) -> TextureButton:
 	var volume_button := TextureButton.new()
 	volume_button.name = "VolumeControl"
@@ -85,6 +91,7 @@ func add_volume_control(parent: Control, ui_scale: float = 1.0) -> TextureButton
 	_update_volume_icon(volume_button)
 	return volume_button
 
+# Avança para o próximo nível de volume.
 func _cycle_volume() -> void:
 	_volume_level = (_volume_level + 1) % VOLUME_DB.size()
 	_apply_volume()
@@ -92,6 +99,7 @@ func _cycle_volume() -> void:
 		if is_instance_valid(node):
 			_update_volume_icon(node as TextureButton)
 
+# Aplica o nível de volume selecionado aos canais de áudio.
 func _apply_volume() -> void:
 	var volume_db: float = VOLUME_DB[_volume_level]
 	# Aplica o volume global sem sobrescrever o ganho ou o fade dos emissores.
@@ -130,6 +138,7 @@ func _release_sfx_player(player: AudioStreamPlayer) -> void:
 	if is_instance_valid(player):
 		player.queue_free()
 
+# Atualiza o ícone conforme o nível de volume.
 func _update_volume_icon(button: TextureButton) -> void:
 	if _volume_icons.size() != VOLUME_ICON_PATHS.size():
 		return
@@ -139,6 +148,7 @@ func _update_volume_icon(button: TextureButton) -> void:
 	button.texture_pressed = icon
 	button.tooltip_text = ["Volume máximo", "Volume médio", "Sem volume"][_volume_level]
 
+# Registra um botão de controle de volume.
 func register_volume_control(button: TextureButton) -> void:
 	button.add_to_group("volume_controls")
 

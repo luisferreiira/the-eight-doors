@@ -1,6 +1,9 @@
+# Verifica o fluxo de resposta do enigma de direções.
 extends SceneTree
 var failures = []
+# Agenda a execução inicial da rotina.
 func _initialize(): call_deferred("run")
+# Executa a sequência principal desta verificação.
 func run():
  var game = load("res://scenes/world/labyrinth/labirinto.tscn").instantiate()
  game.random_spawn = false

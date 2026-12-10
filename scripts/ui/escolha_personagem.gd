@@ -1,3 +1,4 @@
+# Controla a seleção de personagem e seus efeitos visuais.
 extends Control
 
 const SCENA_MENU := "res://scenes/ui/menus/MenuInicial.tscn"
@@ -8,21 +9,21 @@ shader_type canvas_item;
 uniform vec4 glow_color : source_color = vec4(1.0, 0.62, 0.16, 1.0);
 uniform float glow_strength : hint_range(0.0, 1.0) = 0.0;
 void fragment() {
-	vec4 base = texture(TEXTURE, UV);
-	float alpha_near = 0.0;
-	vec2 px = TEXTURE_PIXEL_SIZE * 2.0;
-	alpha_near = max(alpha_near, texture(TEXTURE, UV + vec2(px.x, 0.0)).a);
-	alpha_near = max(alpha_near, texture(TEXTURE, UV - vec2(px.x, 0.0)).a);
-	alpha_near = max(alpha_near, texture(TEXTURE, UV + vec2(0.0, px.y)).a);
-	alpha_near = max(alpha_near, texture(TEXTURE, UV - vec2(0.0, px.y)).a);
-	alpha_near = max(alpha_near, texture(TEXTURE, UV + px).a);
-	alpha_near = max(alpha_near, texture(TEXTURE, UV - px).a);
-	alpha_near = max(alpha_near, texture(TEXTURE, UV + vec2(px.x, -px.y)).a);
-	alpha_near = max(alpha_near, texture(TEXTURE, UV + vec2(-px.x, px.y)).a);
-	float silhouette = max(0.0, alpha_near - base.a);
-	COLOR = base;
-	COLOR.rgb = mix(base.rgb, glow_color.rgb, glow_strength * base.a * 0.18);
-	COLOR.a = max(base.a, silhouette * glow_strength * glow_color.a * 0.82);
+    vec4 base = texture(TEXTURE, UV);
+    float alpha_near = 0.0;
+    vec2 px = TEXTURE_PIXEL_SIZE * 2.0;
+    alpha_near = max(alpha_near, texture(TEXTURE, UV + vec2(px.x, 0.0)).a);
+    alpha_near = max(alpha_near, texture(TEXTURE, UV - vec2(px.x, 0.0)).a);
+    alpha_near = max(alpha_near, texture(TEXTURE, UV + vec2(0.0, px.y)).a);
+    alpha_near = max(alpha_near, texture(TEXTURE, UV - vec2(0.0, px.y)).a);
+    alpha_near = max(alpha_near, texture(TEXTURE, UV + px).a);
+    alpha_near = max(alpha_near, texture(TEXTURE, UV - px).a);
+    alpha_near = max(alpha_near, texture(TEXTURE, UV + vec2(px.x, -px.y)).a);
+    alpha_near = max(alpha_near, texture(TEXTURE, UV + vec2(-px.x, px.y)).a);
+    float silhouette = max(0.0, alpha_near - base.a);
+    COLOR = base;
+    COLOR.rgb = mix(base.rgb, glow_color.rgb, glow_strength * base.a * 0.18);
+    COLOR.a = max(base.a, silhouette * glow_strength * glow_color.a * 0.82);
 }
 """
 
@@ -57,6 +58,7 @@ var back_tween: Tween
 var transitioning := false
 var intro: Tween
 
+# Prepara o nó e conecta os sinais necessários.
 func _ready() -> void:
 	EstadoJogo.configurar_tela(true)
 	texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
@@ -120,23 +122,27 @@ func _ready() -> void:
 		status.text = "Escolha Aelin ou Dorian para começar."
 		_update_card_visuals()
 
+# Libera os controles quando a animação de entrada termina.
 func _on_intro_finished() -> void:
 	transicao.visible = false
 	_set_buttons_disabled(false)
 	var index := maxi(IDS.find(personagem_selecionado), 0)
 	cards[index].get_node("Conteudo/Representacao").grab_focus()
 
+# Ativa ou bloqueia os cartões e botões da tela de escolha.
 func _set_buttons_disabled(value: bool) -> void:
 	next_button.disabled = value
 	back_button.disabled = value
 	for card in cards:
 		card.get_node("Conteudo/Representacao").disabled = value
 
+# Trata os comandos de entrada não consumidos pela interface.
 func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed("ui_cancel") and not transitioning:
 		get_viewport().set_input_as_handled()
 		_on_voltar()
 
+# Recalcula o layout quando o tamanho da janela muda.
 func _on_viewport_size_changed() -> void:
 	var viewport_size := get_viewport_rect().size
 	var compact := viewport_size.x < 900.0 or viewport_size.y < 560.0
@@ -165,6 +171,7 @@ func _on_viewport_size_changed() -> void:
 		back_button.anchor_bottom = 0.90
 	_layout_section_background_patch()
 
+# Reposiciona o fundo da faixa conforme o layout.
 func _layout_section_background_patch() -> void:
 	if fundo.texture == null or fundo.size.x <= 0.0 or fundo.size.y <= 0.0:
 		return
@@ -174,11 +181,13 @@ func _layout_section_background_patch() -> void:
 	section_background_patch.position = (fundo.size - rendered_size) * 0.5 + SECTION_PATCH_RECT.position * cover_scale
 	section_background_patch.size = SECTION_PATCH_RECT.size * cover_scale
 
+# Inicia a oscilação de luz do ambiente.
 func _start_ambient_flicker() -> void:
 	var flicker := create_tween().set_loops()
 	flicker.tween_property(sombra, "color:a", 0.38, 1.7)
 	flicker.tween_property(sombra, "color:a", 0.43, 2.1)
 
+# Atualiza a seleção visual ao entrar ou sair de um cartão.
 func _on_card_hover(character_id: String, entered: bool) -> void:
 	if entered:
 		card_hover = character_id
@@ -186,6 +195,7 @@ func _on_card_hover(character_id: String, entered: bool) -> void:
 		card_hover = ""
 	_update_card_visuals()
 
+# Seleciona o personagem e atualiza os cartões.
 func _select_character(character_id: String) -> void:
 	if transitioning or not IDS.has(character_id): return
 	personagem_selecionado = character_id
@@ -193,12 +203,14 @@ func _select_character(character_id: String) -> void:
 	status.text = "Selecionado: %s" % _display_name(character_id)
 	_update_card_visuals()
 
+# Retorna o nome exibido para o personagem.
 func _display_name(character_id: String) -> String:
 	match character_id:
 		"personagem_1": return "Aelin"
 		"personagem_2": return "Dorian"
 		_: return "Personagem"
 
+# Atualiza a aparência dos cartões conforme a seleção.
 func _update_card_visuals() -> void:
 	var selected_card: Control
 	for index in range(cards.size()):
@@ -223,6 +235,7 @@ func _update_card_visuals() -> void:
 
 	_sync_selection_effects(selected_card)
 
+# Anima o brilho do cartão indicado.
 func _animate_glow(character_id: String, strength: float) -> void:
 	var material: ShaderMaterial = glow_materials[character_id]
 	if glow_tweens.has(character_id) and glow_tweens[character_id].is_running():
@@ -231,6 +244,7 @@ func _animate_glow(character_id: String, strength: float) -> void:
 	glow_tweens[character_id] = tween
 	tween.tween_method(func(value: float): material.set_shader_parameter("glow_strength", value), material.get_shader_parameter("glow_strength"), strength, 0.28)
 
+# Move o cartão até a escala visual desejada.
 func _animate_card(card: Control, target: Vector2) -> void:
 	if card_tweens.has(card) and is_instance_valid(card_tweens[card]):
 		card_tweens[card].kill()
@@ -239,6 +253,7 @@ func _animate_card(card: Control, target: Vector2) -> void:
 	tween.set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
 	tween.tween_property(card, "scale", target, 0.28)
 
+# Sincroniza os efeitos visuais do cartão selecionado.
 func _sync_selection_effects(card: Control) -> void:
 	var next_id: String = "" if card == null else IDS[cards.find(card)]
 	if next_id == pulse_character_id:
@@ -260,6 +275,7 @@ func _sync_selection_effects(card: Control) -> void:
 	selected_pulse.tween_property(card, "self_modulate", Color.WHITE, 0.9)
 	_create_selected_particles(card)
 
+# Cria partículas para destacar o personagem selecionado.
 func _create_selected_particles(card: Control) -> void:
 	var card_size := card.size
 	var sparkle_positions := [
@@ -289,6 +305,7 @@ func _create_selected_particles(card: Control) -> void:
 		selected_sparkles.append(sparkle)
 		sparkle_tweens.append(tween)
 
+# Remove as partículas da seleção anterior.
 func _clear_selected_particles() -> void:
 	for tween in sparkle_tweens:
 		if tween and tween.is_running():
@@ -298,20 +315,25 @@ func _clear_selected_particles() -> void:
 			sparkle.queue_free()
 	sparkle_tweens.clear()
 	selected_sparkles.clear()
+# Atualiza a aparência do botão de avanço ao passar o cursor.
 func _on_next_hover(entered: bool) -> void:
 	next_hovered = entered
 	_animate_next_button(next_base_scale * (1.045 if entered else 1.0), Color(1.12, 1.08, 0.96, 1.0) if entered else Color.WHITE, 0.25)
 
+# Atualiza a aparência do botão de retorno ao passar o cursor.
 func _on_back_hover(entered: bool) -> void:
 	back_hovered = entered
 	_animate_back_button(back_base_scale * (1.045 if entered else 1.0), 0.24 if entered else 0.0)
 
+# Aplica o efeito visual de pressionamento no botão de retorno.
 func _on_back_pressed_visual() -> void:
 	_animate_back_button(back_base_scale * 0.94, 0.0)
 
+# Restaura a aparência do botão de retorno após o clique.
 func _on_back_released() -> void:
 	_animate_back_button(back_base_scale * (1.045 if back_hovered else 1.0), 0.24 if back_hovered else 0.0)
 
+# Anima escala e brilho do botão de retorno.
 func _animate_back_button(target_scale: Vector2, glow: float) -> void:
 	if back_tween and back_tween.is_running():
 		back_tween.kill()
@@ -319,6 +341,7 @@ func _animate_back_button(target_scale: Vector2, glow: float) -> void:
 	back_tween.tween_property(back_button, "scale", target_scale, 0.22)
 	back_tween.parallel().tween_property(back_button, "modulate", Color(1.12, 1.08, 0.96, 1.0) if glow > 0.0 else Color.WHITE, 0.22)
 
+# Anima escala e cor do botão de avanço.
 func _animate_next_button(target_scale: Vector2, tint: Color, duration: float) -> void:
 	if next_tween and next_tween.is_running():
 		next_tween.kill()
@@ -326,6 +349,7 @@ func _animate_next_button(target_scale: Vector2, tint: Color, duration: float) -
 	next_tween.tween_property(next_button, "scale", target_scale, duration)
 	next_tween.parallel().tween_property(next_button, "modulate", tint, duration)
 
+# Inicia a confirmação do personagem escolhido.
 func _on_next_pressed() -> void:
 	if transitioning: return
 	if next_tween and next_tween.is_running():
@@ -335,6 +359,7 @@ func _on_next_pressed() -> void:
 	next_tween.tween_property(next_button, "scale", next_base_scale * (1.045 if next_hovered else 1.0), 0.22)
 	await _on_confirmar()
 
+# Confirma a escolha e inicia a próxima etapa.
 func _on_confirmar() -> void:
 	if transitioning: return
 	if personagem_selecionado.is_empty():
@@ -348,10 +373,12 @@ func _on_confirmar() -> void:
 	# A seleção confirmada abre a história antes de sortear a Sala de Nascimento.
 	await _change_scene("res://scenes/ui/historia/abertura.tscn")
 
+# Retorna à tela anterior.
 func _on_voltar() -> void:
 	if transitioning: return
 	await _change_scene(SCENA_MENU)
 
+# Executa a troca de cena após a transição.
 func _change_scene(path: String) -> void:
 	transitioning = true
 	await _fade_out()
@@ -363,6 +390,7 @@ func _change_scene(path: String) -> void:
 		status.text = "Não foi possível abrir a cena. Tente novamente."
 		push_error("Falha ao abrir %s: %s" % [path, error])
 
+# Escurece a tela antes de concluir a transição.
 func _fade_out() -> void:
 	if intro and intro.is_running(): intro.kill()
 	_set_buttons_disabled(true)

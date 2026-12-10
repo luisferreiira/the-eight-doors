@@ -1,3 +1,4 @@
+# Apresenta os quadros narrativos e controla sua navegação.
 extends Control
 
 signal concluida

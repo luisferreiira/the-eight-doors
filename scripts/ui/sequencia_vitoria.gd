@@ -1,3 +1,4 @@
+# Executa a sequência visual de vitória e saída do labirinto.
 extends CanvasLayer
 
 signal completed
